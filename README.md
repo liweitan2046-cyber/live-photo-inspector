@@ -10,11 +10,17 @@ and **Android Motion Photos** (`.MP.jpg`). It answers, from the bytes alone:
   and the `Container:Directory` items) line up with the actual JPEG end and the
   appended MP4?
 
-> **Try it in the browser / 在线试用:** [Live Photo frame extractor](https://videotolive.app/live-photo-frame-extractor/)
-> · Format deep-dives: [Apple Live Photo format](https://videotolive.app/specs/apple-live-photo-format/)
-> · [Motion Photo vs Live Photo](https://videotolive.app/specs/motion-photo-vs-live-photo/)
+## Online browser tools (100% local, free for single files, no upload)
 
-This is the same parsing code that powers [videotolive.app](https://videotolive.app/live-photo-frame-extractor/)
+- [Video to Live Photo & Android Motion Photo converter](https://videotolive.app/)
+- [Browser-based Frame Extractor & Format Health Checker](https://videotolive.app/live-photo-frame-extractor/)
+- [iOS Live Photo Wallpaper Compatibility Guide & Public Test Method](https://videotolive.app/guides/ios-live-wallpaper-compatibility/)
+- [How to import `.pvt.zip` on iPhone](https://videotolive.app/answers/import-pvt-zip/)
+
+Format background: [Apple Live Photo format](https://videotolive.app/specs/apple-live-photo-format/)
+· [Motion Photo vs Live Photo](https://videotolive.app/specs/motion-photo-vs-live-photo/)
+
+This is the same parsing code that powers [videotolive.app](https://videotolive.app/)
 conversions, extracted as a standalone MIT package. No site/business code, no
 dependencies — just `Uint8Array`/`Buffer` in, structured report out.
 
@@ -101,6 +107,39 @@ PXL_SAMPLE.MP.jpg  [motion-photo]  66712 bytes
 Checks marked `–` don't apply to that format (a pure Android Motion Photo has
 no Apple identifier, and vice versa).
 
+## Public Test Samples (`samples/`)
+
+Seven synthetic fixtures (ffmpeg `testsrc2` — no real photos, faces, location
+or private EXIF) cover each signal and its failure mode. The `bad-*` files are
+deliberately broken controls, not corrupt downloads.
+
+| File | Type | Expected verdict | Real-world cause it reproduces |
+|---|---|---|---|
+| `good-live-photo-480x640.pvt.zip` | Apple Live Photo (`.pvt.zip`) | healthy — matched UUID pair + `still-image-time`, 480×640 | compliant baseline |
+| `good-live-photo-720x1280.pvt.zip` | Apple Live Photo (`.pvt.zip`) | healthy — matched UUID pair + `still-image-time`, 720×1280 | compliant baseline at a second resolution |
+| `good-motion-photo.MP.jpg` | Android Motion Photo V2 | healthy — XMP offsets match the appended MP4 | compliant baseline |
+| `bad-uuid-mismatch.pvt.zip` | Apple Live Photo (`.pvt.zip`) | unhealthy — `asset-identifier` fails | JPG and MOV edited separately, UUIDs no longer match; iOS shows a photo plus a video |
+| `bad-missing-sit.pvt.zip` | Apple Live Photo (`.pvt.zip`) | unhealthy — `still-image-time` fails | a generic editor/transcoder dropped the `mebx` metadata track while UUIDs still match |
+| `bad-xmp-offset.MP.jpg` | Android Motion Photo V2 | unhealthy — `container-offsets` fails | trailing MP4 truncated by 2,048 bytes while XMP still declares 199,406 |
+| `bad-plain-still.jpg` | plain JPEG | unhealthy — `motion-xmp` and `asset-identifier` fail | a messaging app stripped the motion data; a static image only |
+
+Reproduce all seven, or inspect one directly:
+
+```bash
+npm run test:samples
+node bin/live-photo-inspector.js --json samples/bad-uuid-mismatch.pvt.zip
+```
+
+`npm run test:samples` expects exit code `0` overall; a lone bad file exits `1`,
+which is the correct "not healthy" result, not a crash.
+
+**Boundary.** These are file-structure checks, not playback tests. A healthy
+report does not prove the Lock Screen animates on your device; an unhealthy
+one does not predict how a particular gallery app behaves. The hands-on device
+record table lives in the
+[iOS Live Photo Wallpaper Compatibility Guide & Public Test Method](https://videotolive.app/guides/ios-live-wallpaper-compatibility/);
+its per-model rows are still pending real-device runs.
+
 ## Node API
 
 ```js
@@ -147,7 +186,9 @@ Lower-level pieces are exported too:
 ## Tests
 
 ```bash
-node --test   # runs against the real samples in samples/
+npm test              # full suite, including all seven public samples
+npm run test:samples  # sample checks only (7/7)
+node --test           # same as npm test, without npm
 ```
 
 ---
@@ -221,8 +262,12 @@ Node API：`inspect(buffer, filename)` 同步返回结构化报告（字段见�
 ## 测试
 
 ```bash
-node --test   # 用 samples/ 真实样本跑
+npm test              # 全量测试，含 7 份公开对照样本
+npm run test:samples  # 只跑样本校验（7/7）
 ```
+
+3 份合规 + 4 份故障样本的逐项预期判定、故障成因与复现命令见上方
+「Public Test Samples」一节；不要把文件结构检查等同于真机锁屏播放。
 
 ## License
 
