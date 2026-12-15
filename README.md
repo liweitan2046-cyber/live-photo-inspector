@@ -138,7 +138,7 @@ report does not prove the Lock Screen animates on your device; an unhealthy
 one does not predict how a particular gallery app behaves. The hands-on device
 record table lives in the
 [iOS Live Photo Wallpaper Compatibility Guide & Public Test Method](https://videotolive.app/guides/ios-live-wallpaper-compatibility/);
-its per-model rows are still pending real-device runs.
+one dated row (iPhone X — iOS 16.7.16, Photos press-and-hold, 2026-12-15) is recorded; its Lock Screen column and the iPhone iOS 17.x, iPhone iOS 18.x and Android rows remain pending hands-on runs.
 
 ## Node API
 
