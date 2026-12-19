@@ -1,5 +1,7 @@
 # live-photo-inspector
 
+Part of [VideoToLive](https://videotolive.app/) — Free browser-local converter to turn videos into iPhone Live Photos (.pvt.zip) and Android Motion Photos (.MP.jpg). No app, no upload, no watermark.
+
 Zero-dependency Node.js inspector for **Apple Live Photos** (`.pvt.zip`, `.livp`)
 and **Android Motion Photos** (`.MP.jpg`). It answers, from the bytes alone:
 
